@@ -1,0 +1,107 @@
+name: 检查菜单首页和 12 张照片
+
+on:
+  schedule:
+    - cron: '0 2 * * 0' # UTC 周日 02:00，即北京时间周日 10:00
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/check-menu.yml']
+
+permissions: {}
+
+env:
+  HOME_URL: https://morgen-whm.github.io/family-menu/
+
+jobs:
+  check:
+    if: github.repository == 'Morgen-whm/family-menu' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      problem: ${{ steps.browser.outputs.problem }}
+    steps:
+      - name: 安装浏览器控制库，使用标准机器自带的 Chrome
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: 按手机尺寸打开线上菜单并核对每张照片
+        id: browser
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import { appendFileSync } from 'node:fs';
+          import { setTimeout as sleep } from 'node:timers/promises';
+
+          const url = process.env.HOME_URL;
+          const photos = Array.from({ length: 12 }, (_, i) =>
+            'photos/' + String(i + 1).padStart(2, '0') + '.jpg');
+          const browser = await chromium.launch({ channel: 'chrome' });
+
+          async function check() {
+            const page = await browser.newPage({
+              viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
+            });
+            try {
+              const response = await page.goto(url, { timeout: 30000 });
+              if (!response?.ok()) return '首页访问失败，HTTP ' + (response?.status() ?? '无响应');
+              if (!await page.locator('h1').filter({ hasText: '今晚吃什么' }).isVisible())
+                return '首页没有显示菜单标题';
+
+              const images = await page.locator('.food .picture img').evaluateAll(async nodes =>
+                Promise.all(nodes.map(async img => {
+                  img.loading = 'eager';
+                  try { await img.decode(); } catch { return null; }
+                  const box = img.getBoundingClientRect();
+                  const visible = img.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+                  return visible && box.width && box.height && img.naturalWidth && img.naturalHeight
+                    ? img.currentSrc : null;
+                })));
+              const bad = photos.filter(path => !images.includes(new URL(path, url).href));
+              if (bad.length) return '缺失、无法加载或不可见的照片：' + bad.join('、');
+              return '';
+            } catch (error) {
+              console.error(error);
+              return '访问首页或检查照片时发生错误，请查看运行日志';
+            } finally {
+              await page.close();
+            }
+          }
+
+          let problem = await check();
+          if (problem) {
+            console.log(problem + '，10 秒后重试。');
+            await sleep(10000);
+            problem = await check();
+          }
+          await browser.close();
+          const summary = problem || '首页打开正常，12/12 张菜品照片均已加载并显示（390 × 844）。';
+          console.log(summary);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+          if (problem) {
+            appendFileSync(process.env.GITHUB_OUTPUT, 'problem=' + problem + '\n');
+            process.exitCode = 1;
+          }
+          JS
+
+  notify:
+    needs: check
+    if: >-
+      failure() && needs.check.result == 'failure' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: 汇总本次故障并新建一条 Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROBLEM: ${{ needs.check.outputs.problem }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "菜单首页或照片检查失败" --body "
+          @Morgen-whm [线上菜单]($HOME_URL) 的检查没有通过。
+
+          ${PROBLEM:-检查任务未能完成，请查看日志确认原因。}
+
+          [查看本次运行记录]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
