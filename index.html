@@ -44,6 +44,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 4px sol
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 h1 {
   display: flex;
+  margin-right: auto;
   gap: .27em;
   align-items: center;
   font-size: clamp(2.7rem, 3.8vw, 3.8rem);
@@ -65,8 +66,8 @@ h1 b { display: inline-block; color: var(--tomato); transform: rotate(8deg); fon
   filter: drop-shadow(0 .06em .04em #a4481824);
 }
 .dumpling svg { position: absolute; width: .55em; left: -.2em; top: -.08em; color: var(--tomato) }
-header a, #copy, #order a { display: flex; align-items: center; justify-content: center; gap: .48em; font-weight: 700 }
-header a {
+header a, #random, #copy, #order a { display: flex; align-items: center; justify-content: center; gap: .48em; font-weight: 700 }
+header a, #random {
   background: var(--tomato);
   color: white;
   padding: 10px 16px 10px 21px;
@@ -77,6 +78,8 @@ header a {
   box-shadow: 0 3px 0 #aa311a;
 }
 header a svg, #copy svg { width: 1.22em; height: 1.22em }
+#random { background: var(--yolk); color: var(--ink); padding-inline: 20px; box-shadow: 0 3px 0 #cf8a1c }
+#random svg { width: 1.42em; height: 1.42em }
 #count {
   display: grid;
   place-items: center;
@@ -185,9 +188,10 @@ header a svg, #copy svg { width: 1.22em; height: 1.22em }
 @media (hover: hover) {
   .food:hover img { transform: scale(1.055) }
   .food[aria-pressed=false]:hover .switch, header a:hover, #copy:enabled:hover { background: #bc301a; color: white }
+  #random:hover { background: #ffb827 }
   #order a:hover { text-decoration: underline; text-underline-offset: 4px }
 }
-.food:active .switch, header a:active, #copy:enabled:active { transform: scale(.95) }
+.food:active .switch, header a:active, #random:active, #copy:enabled:active { transform: scale(.95) }
 @media(max-width:1180px) {
   main { width: 94% }
   .layout { gap: 26px; grid-template-columns: minmax(0,1fr) 258px }
@@ -215,7 +219,7 @@ header a svg, #copy svg { width: 1.22em; height: 1.22em }
   header { margin-inline: -5%; padding: 14px 4.6%; gap: 6px }
   h1 { font-size: clamp(1.7rem,7.6vw,2.55rem); gap: .15em }
   .dumpling { margin-left: .1em; width: 1.4em }
-  header a { min-height: 50px; padding: 9px 13px 9px 15px; font-size: 1.12rem; gap: 6px }
+  header a, #random { min-height: 50px; padding: 9px 13px 9px 15px; font-size: 1.12rem; gap: 6px }
   header a svg { display: none }
   #count { font-size: 1rem }
   .hint { font-size: 1.125rem; line-height: 1.6; margin: 4px 0 26px; text-wrap: balance }
@@ -248,15 +252,21 @@ header a svg, #copy svg { width: 1.22em; height: 1.22em }
   #copy { min-height: 60px; font-size: 1.3rem }
   #order a { min-height: 54px; font-size: 1.16rem }
 }
+@media(max-width:620px) {
+  :root { scroll-padding-top: 156px }
+  header { flex-wrap: wrap; gap: 12px }
+  h1 { width: 100%; justify-content: center }
+  header a, #random { flex: 1; padding-inline: 8px }
+}
 @media(max-width:370px) {
   h1 { font-size: 7.3vw }
-  header a { font-size: 1.05rem; padding: 9px 10px }
+  header a, #random { font-size: 1.05rem }
   .food { grid-template-columns: 27vw minmax(0,1fr) 44px; column-gap: 10px }
   .name { font-size: 1.32rem }
 }
 @media(prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition: none !important; transform-origin: center }
-  .food:hover img, .food:active .switch, header a:active, #copy:enabled:active { transform: none }
+  .food:hover img, .food:active .switch, header a:active, #random:active, #copy:enabled:active { transform: none }
 }
 .parts { word-break: keep-all; overflow-wrap: anywhere }
 @media(max-width: 390px) {
@@ -264,8 +274,18 @@ header a svg, #copy svg { width: 1.22em; height: 1.22em }
 }
 </style>
 <main id="top">
-<header><h1><span class="dumpling" aria-hidden="true"><img src="dumpling_3d.png" alt="" width="256" height="256"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6 2M8 7l5 6M20 3v6"/></svg></span><span class="title">今晚吃什么<b>？</b></span></h1><a href="#order"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a1 1 0 0 1 1 1v17l-4-2-4 2-4-2-4 2V4a1 1 0 0 1 1-1Z"/><path d="M8.5 8h7m-7 5h5"/></svg>看单子 <span id="count">0</span></a></header>
-<p class="hint">点一下选菜，再点一下取消。买什么，自动帮你合在一起。</p>
+<header><h1><span class="dumpling" aria-hidden="true"><img src="dumpling_3d.png" alt="" width="256" height="256"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6 2M8 7l5 6M20 3v6"/></svg></span><span class="title">今晚吃什么<b>？</b></span></h1>
+<button type="button" id="random" aria-controls="order" title="随机抽三道，重抽时保留手选的菜">
+  <svg aria-hidden="true" viewBox="0 0 28 28" fill="currentColor">
+    <g transform="rotate(-12 14 14)">
+      <rect x="3.5" y="3.5" width="21" height="21" rx="5" fill="#fffcf6" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="9" cy="9" r="2"/><circle cx="14" cy="14" r="2"/><circle cx="19" cy="19" r="2"/>
+    </g>
+  </svg>听天由命
+</button>
+<a href="#order"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a1 1 0 0 1 1 1v17l-4-2-4 2-4-2-4 2V4a1 1 0 0 1 1-1Z"/><path d="M8.5 8h7m-7 5h5"/></svg>看单子 <span id="count">0</span></a>
+</header>
+<p class="hint">点一下选菜，再点一下取消。也可以随机抽三道，重抽时保留你点的菜。</p>
 <div class="layout"><section aria-label="家常菜"><h2 class="group"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 46 46" fill="none" stroke="#552e20" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#fff5d6" d="m15 25-6 6c-4-1.5-8 3.4-4.8 6.4.7.7 1.5 1.1 2.7 1.1.1 5 7.7 5.2 7.5-.8l6.7-6.6Z"/><path fill="#fa8855" d="M12 22C13.6 10.8 23.2.4 34.3 5c10.4 4.4 11.2 18.3 1.1 24.4-4.4 2.6-8.3 3.4-12 4.2C16.9 35.1 10.9 29.6 12 22Z"/><path d="M19 17q3-6.5 9-7.6" stroke="#ffe8af" stroke-width="3.4"/><path d="m23.4 23.2 1.2.4m5.5-4.2.9.3m-.1 5.7 1-.9" stroke="#9f4227"/></svg>荤菜</h2><div class="grid">
 <button type="button" class="food" data-i="0" aria-pressed="false"><span class="picture"><img src="photos/01.jpg" alt="红烧肉"><span class="switch" aria-hidden="true"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6v14.8M4.6 12h14.8" class="plus"/><path d="m4.5 12 5 5L20 6.5" class="check"/></svg></span></span><span class="name">红烧肉</span><span class="parts">五花肉、冰糖、生姜、八角</span></button>
 <button type="button" class="food" data-i="3" aria-pressed="false"><span class="picture"><img src="photos/04.jpg" alt="烤鸡翅"><span class="switch" aria-hidden="true"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6v14.8M4.6 12h14.8" class="plus"/><path d="m4.5 12 5 5L20 6.5" class="check"/></svg></span></span><span class="name">烤鸡翅</span><span class="parts">鸡翅、生姜、辣椒粉</span></button>
@@ -306,17 +326,43 @@ header a svg, #copy svg { width: 1.22em; height: 1.22em }
 <script>
 const data=[["01", "红烧肉", ["五花肉", "冰糖", "生姜", "八角"]], ["02", "包菜炒粉丝", ["包菜", "鸡蛋", "粉丝"]], ["03", "醋溜土豆丝", ["土豆", "大蒜", "香醋"]], ["04", "烤鸡翅", ["鸡翅", "生姜", "辣椒粉"]], ["05", "小龙虾", ["小龙虾", "大蒜", "生姜"]], ["06", "清炒西兰花", ["西兰花", "大蒜"]], ["07", "黄油煎虾", ["鲜虾", "黄油", "大蒜"]], ["08", "玉米排骨汤", ["玉米", "排骨", "胡萝卜", "生姜"]], ["09", "芹菜拌茶树菇", ["芹菜", "茶树菇", "香醋"]], ["10", "乾隆白菜", ["白菜", "芝麻酱", "香醋"]], ["11", "蛋花汤", ["鸡蛋", "小葱", "淀粉"]], ["12", "饺子", ["饺子皮", "猪肉", "白菜"]]];
 const $=id=>document.getElementById(id), picks=new Set();
-let message='';
-document.querySelectorAll('.food').forEach(b=>b.onclick=()=>{
- let k=+b.dataset.i;
- if(picks.has(k)) picks.delete(k);else picks.add(k);
- b.setAttribute('aria-pressed',String(picks.has(k)));
+const foods=document.querySelectorAll('.food');
+let message='', drawn=[];
+function renderMenu(){
+ foods.forEach(b=>b.setAttribute('aria-pressed',String(picks.has(+b.dataset.i))));
  const chosen=[...picks].map(i=>data[i]),menu=chosen.map(a=>a[1]).join('、'),list=[...new Set(chosen.flatMap(a=>a[2]))].join('\n');
  $('count').textContent=picks.size;
  $('menu').textContent=menu||'还没选菜';$('list').textContent=list||'选好菜就有了';$('tip').textContent='';
  message='今晚菜单\n'+menu+'\n\n买菜单子\n'+list;
  $('manual').hidden=true;$('copy').disabled=!picks.size;
+}
+foods.forEach(b=>b.onclick=()=>{
+ const k=+b.dataset.i;
+ if(picks.has(k)){
+  picks.delete(k);
+  drawn=drawn.filter(i=>i!==k);
+ }else picks.add(k);
+ renderMenu();
 });
+$('random').onclick=()=>{
+ drawn.forEach(i=>picks.delete(i));
+ const pool=data.map((_,i)=>i).filter(i=>!picks.has(i));
+ const next=[];
+ while(next.length<3 && pool.length){
+  const index=Math.floor(Math.random()*pool.length);
+  next.push(pool.splice(index,1)[0]);
+ }
+ // 还有其他组合时，避免连续两次抽到同一份菜单。
+ if(pool.length && next.every(i=>drawn.includes(i))){
+  next[2]=pool[Math.floor(Math.random()*pool.length)];
+ }
+ drawn=next;
+ drawn.forEach(i=>picks.add(i));
+ renderMenu();
+ if(drawn.length<3) $('tip').textContent=drawn.length ? '剩下的'+drawn.length+'道菜都加上了' : '所有菜都选好了';
+ document.querySelector('.slip').scrollTop=0;
+ if(matchMedia('(max-width:1050px)').matches) $('order').scrollIntoView();
+};
 $('copy').onclick=async()=>{
  let ok=false;
  try{await navigator.clipboard.writeText(message);ok=true}catch{
