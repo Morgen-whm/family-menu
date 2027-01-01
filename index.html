@@ -249,6 +249,9 @@ header a svg, #copy svg { width: 1.22em; height: 1.22em }
   #order { margin-top: 38px }
   #order h2 { font-size: 1.5rem }
   #order p,#order:has(#copy:disabled) :is(#menu,#list) { font-size:1.18rem }
+  .menu-dish { display: flex; align-items: center; gap: 14px; font-weight: 600 }
+  .menu-dish + .menu-dish { margin-top: 10px }
+  .menu-dish img { display: block; object-fit: cover; border-radius: 12px; flex-shrink: 0 }
   #copy { min-height: 60px; font-size: 1.3rem }
   #order a { min-height: 54px; font-size: 1.16rem }
 }
@@ -328,12 +331,33 @@ const data=[["01", "红烧肉", ["五花肉", "冰糖", "生姜", "八角"]], ["
 const $=id=>document.getElementById(id), picks=new Set();
 const foods=document.querySelectorAll('.food');
 let message='', drawn=[];
+const phoneLayout=matchMedia('(max-width:740px)');
+const selectedDishes=()=>Array.from(picks,i=>data[i]);
+const dishNames=dishes=>dishes.map(dish=>dish[1]).join('、');
+function renderDishes(dishes){
+ const menu=$('menu');
+ if(!phoneLayout.matches || !dishes.length){
+  menu.textContent=dishNames(dishes)||'还没选菜';
+  return;
+ }
+ menu.replaceChildren(...dishes.map(([photo,name])=>{
+  const row=document.createElement('span');
+  row.className='menu-dish';
+  const image=new Image(64,64);
+  image.alt='';
+  image.src='photos/'+photo+'.jpg';
+  row.append(image,name);
+  return row;
+ }));
+}
+phoneLayout.addEventListener('change',()=>renderDishes(selectedDishes()));
 function renderMenu(){
  foods.forEach(b=>b.setAttribute('aria-pressed',String(picks.has(+b.dataset.i))));
- const chosen=[...picks].map(i=>data[i]),menu=chosen.map(a=>a[1]).join('、'),list=[...new Set(chosen.flatMap(a=>a[2]))].join('\n');
+ const chosen=selectedDishes(),list=[...new Set(chosen.flatMap(a=>a[2]))].join('\n');
  $('count').textContent=picks.size;
- $('menu').textContent=menu||'还没选菜';$('list').textContent=list||'选好菜就有了';$('tip').textContent='';
- message='今晚菜单\n'+menu+'\n\n买菜单子\n'+list;
+ renderDishes(chosen);
+ $('list').textContent=list||'选好菜就有了';$('tip').textContent='';
+ message='今晚菜单\n'+dishNames(chosen)+'\n\n买菜单子\n'+list;
  $('manual').hidden=true;$('copy').disabled=!picks.size;
 }
 foods.forEach(b=>b.onclick=()=>{
