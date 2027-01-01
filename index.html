@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今晚吃什么 · 家里的点菜本</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#244534;--tomato:#c74122;--leaf:#176544;--size:20px;--name:1.20rem;color:var(--ink);font:var(--size)/1.45 system-ui,-apple-system,"PingFang SC",sans-serif}
+html{scroll-padding:14px}body{margin:0;background:#faf5e8}body:before{content:"";height:14px;display:block;background:repeating-linear-gradient(90deg,#dc512b 0 38px,#ffe9c2 38px 76px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:24px 0 19px}header a{color:#fff;display:flex;gap:6px;align-items:center;background:var(--leaf);border-radius:28px;text-decoration:none;padding:11px 16px;font-size:.88rem;font-weight:800;white-space:nowrap;min-height:48px}
+main{max-width:1480px;margin:auto;padding:0 4% 60px}h1,h2,p{margin:0}h1{font-size:clamp(27px,5vw,54px);letter-spacing:-.045em;line-height:1.14}h1 b{color:var(--tomato)}.hint{font-size:.88rem;margin-bottom:21px;color:#526553}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:22px}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:4px solid #226cb4;outline-offset:3px}
+.food{display:flex;flex-direction:column;padding:0 0 13px;border-radius:18px;text-align:left;background:#fffdf6;border:2px solid #e6dfca;box-shadow:0 3px #e6dfca;overflow:hidden;position:relative;transition:transform .16s}
+.food:active{transform:scale(.975)}.food[aria-pressed=true]{background:#e5f2d7;border-color:var(--leaf);box-shadow:0 3px var(--leaf)}
+.picture{display:block;position:relative;width:100%;aspect-ratio:1.5;overflow:hidden;background:#eee7d4}.picture img{display:block;width:100%;height:100%;object-fit:cover}
+.name{padding:10px 10px 3px;font-size:var(--name);font-weight:800;letter-spacing:-.025em;line-height:1.25}
+.parts{font-size:.81rem;font-weight:500;color:#536553;padding:0 10px}
+#order{padding:20px;background:#fffdf6;border:2px solid var(--ink);border-radius:19px;box-shadow:0 5px var(--ink)}
+h2{font-size:1.22rem;letter-spacing:.02em;margin-bottom:11px}#order p{white-space:pre-wrap;overflow-wrap:anywhere}
+#order h2:nth-of-type(2){margin-top:19px;padding-top:19px;border-top:2px dashed #dacfba}
+#copy{font-size:1.04rem;margin-top:24px;width:100%;padding:13px 0;background:var(--tomato);color:white;border:none;border-radius:13px;font-weight:750;min-height:54px}
+#copy:disabled{background:#c7c2b1;color:#394334;cursor:not-allowed}#tip{margin-top:11px;font-size:.84rem}#manual{width:100%;font:inherit;min-height:170px}
+#order a{display:block;margin-top:8px;color:var(--leaf);line-height:48px;font-size:.88rem;text-align:center}
+@media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}}
+@media(min-width:980px){.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,27%);gap:30px;align-items:start}#order{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.parts{font-size:.82rem}.name{padding-inline:13px}.parts{padding-inline:13px}}
+@media(max-width:360px){main{padding-inline:10px}.name{font-size:1rem}.parts{font-size:.8rem}.grid{gap:9px}header a{padding-inline:10px}}
+.group{display:flex;align-items:center;gap:12px;margin-bottom:14px}.group:before{content:"";width:9px;height:25px;background:var(--tomato);border-radius:8px}.group:after{content:"";flex:1;height:1px;background:#d6d4b8}@media(min-width:980px){.grid{display:flex;overflow-x:auto;padding:2px 1px 11px;scroll-snap-type:x proximity}.food{flex:0 0 max(170px,calc((100% - 51px)/4));scroll-snap-align:start}}
+.food[aria-pressed=true] .picture:after{content:"✓";display:grid;place-items:center;position:absolute;right:9px;top:9px;width:1.7rem;height:1.7rem;font-size:1.17rem;font-weight:900;border:2px solid white;background:var(--leaf);color:white;border-radius:50%;box-shadow:0 1px 5px #1236}
+</style>
+<main id="top">
+<header><h1>今晚吃什么<b>？</b></h1><a href="#order">看单子 <span id="count">0</span></a></header>
+<p class="hint">点一下选菜，再点一下取消。买什么，自动帮你合在一起。</p>
+<div class="layout"><section aria-label="家常菜"><h2 class="group">荤菜</h2><div class="grid">
+<button type="button" class="food" data-i="0" aria-pressed="false"><span class="picture"><img src="photos/01.jpg" alt="红烧肉"></span><span class="name">红烧肉</span><span class="parts">五花肉、冰糖、生姜、八角</span></button>
+<button type="button" class="food" data-i="3" aria-pressed="false"><span class="picture"><img src="photos/04.jpg" alt="烤鸡翅"></span><span class="name">烤鸡翅</span><span class="parts">鸡翅、生姜、辣椒粉</span></button>
+<button type="button" class="food" data-i="4" aria-pressed="false"><span class="picture"><img src="photos/05.jpg" alt="小龙虾"></span><span class="name">小龙虾</span><span class="parts">小龙虾、大蒜、生姜</span></button>
+<button type="button" class="food" data-i="6" aria-pressed="false"><span class="picture"><img src="photos/07.jpg" alt="黄油煎虾"></span><span class="name">黄油煎虾</span><span class="parts">鲜虾、黄油、大蒜</span></button>
+<button type="button" class="food" data-i="11" aria-pressed="false"><span class="picture"><img src="photos/12.jpg" alt="饺子"></span><span class="name">饺子</span><span class="parts">饺子皮、猪肉、白菜</span></button>
+</div><h2 class="group">素菜</h2><div class="grid">
+<button type="button" class="food" data-i="1" aria-pressed="false"><span class="picture"><img src="photos/02.jpg" alt="包菜炒粉丝"></span><span class="name">包菜炒粉丝</span><span class="parts">包菜、鸡蛋、粉丝</span></button>
+<button type="button" class="food" data-i="2" aria-pressed="false"><span class="picture"><img src="photos/03.jpg" alt="醋溜土豆丝"></span><span class="name">醋溜土豆丝</span><span class="parts">土豆、大蒜、香醋</span></button>
+<button type="button" class="food" data-i="5" aria-pressed="false"><span class="picture"><img src="photos/06.jpg" alt="清炒西兰花"></span><span class="name">清炒西兰花</span><span class="parts">西兰花、大蒜</span></button>
+<button type="button" class="food" data-i="8" aria-pressed="false"><span class="picture"><img src="photos/09.jpg" alt="芹菜拌茶树菇"></span><span class="name">芹菜拌茶树菇</span><span class="parts">芹菜、茶树菇、香醋</span></button>
+<button type="button" class="food" data-i="9" aria-pressed="false"><span class="picture"><img src="photos/10.jpg" alt="乾隆白菜"></span><span class="name">乾隆白菜</span><span class="parts">白菜、芝麻酱、香醋</span></button>
+</div><h2 class="group">汤</h2><div class="grid">
+<button type="button" class="food" data-i="7" aria-pressed="false"><span class="picture"><img src="photos/08.jpg" alt="玉米排骨汤"></span><span class="name">玉米排骨汤</span><span class="parts">玉米、排骨、胡萝卜、生姜</span></button>
+<button type="button" class="food" data-i="10" aria-pressed="false"><span class="picture"><img src="photos/11.jpg" alt="蛋花汤"></span><span class="name">蛋花汤</span><span class="parts">鸡蛋、小葱、淀粉</span></button>
+</div></section>
+<aside id="order"><h2>今晚菜单</h2><p id="menu" aria-live="polite">还没选菜</p><h2>买菜单子</h2><p id="list">选好菜就有了</p>
+<button type="button" id="copy" disabled>复制单子</button><p role="status" id="tip"></p><textarea hidden id="manual" readonly aria-label="长按复制这份单子"></textarea><a href="#top">回去选菜 ↑</a></aside>
+</div>
+</main>
+<script>
+const data=[["01", "红烧肉", ["五花肉", "冰糖", "生姜", "八角"]], ["02", "包菜炒粉丝", ["包菜", "鸡蛋", "粉丝"]], ["03", "醋溜土豆丝", ["土豆", "大蒜", "香醋"]], ["04", "烤鸡翅", ["鸡翅", "生姜", "辣椒粉"]], ["05", "小龙虾", ["小龙虾", "大蒜", "生姜"]], ["06", "清炒西兰花", ["西兰花", "大蒜"]], ["07", "黄油煎虾", ["鲜虾", "黄油", "大蒜"]], ["08", "玉米排骨汤", ["玉米", "排骨", "胡萝卜", "生姜"]], ["09", "芹菜拌茶树菇", ["芹菜", "茶树菇", "香醋"]], ["10", "乾隆白菜", ["白菜", "芝麻酱", "香醋"]], ["11", "蛋花汤", ["鸡蛋", "小葱", "淀粉"]], ["12", "饺子", ["饺子皮", "猪肉", "白菜"]]];
+const $=id=>document.getElementById(id), picks=new Set();
+let message='';
+document.querySelectorAll('.food').forEach(b=>b.onclick=()=>{
+ let k=+b.dataset.i;
+ if(picks.has(k)) picks.delete(k);else picks.add(k);
+ b.setAttribute('aria-pressed',String(picks.has(k)));
+ const chosen=[...picks].map(i=>data[i]),menu=chosen.map(a=>a[1]).join('、'),list=[...new Set(chosen.flatMap(a=>a[2]))].join('\n');
+ $('count').textContent=picks.size;
+ $('menu').textContent=menu||'还没选菜';$('list').textContent=list||'选好菜就有了';$('tip').textContent='';
+ message='今晚菜单\n'+menu+'\n\n买菜单子\n'+list;
+ $('manual').hidden=true;$('copy').disabled=!picks.size;
+});
+$('copy').onclick=async()=>{
+ let ok=false;
+ try{await navigator.clipboard.writeText(message);ok=true}catch{
+  let el=$('manual');el.hidden=false;el.value=message;el.focus();el.select();el.setSelectionRange(0,message.length);
+  try{ok=document.execCommand('copy')}catch{}
+  el.hidden=ok;
+ }
+ $('tip').textContent=ok?'已复制，可以粘贴到群里了':'请长按下面的单子，全选后复制';
+};
+</script>
+</html>
